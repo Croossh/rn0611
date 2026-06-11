@@ -1,6 +1,6 @@
-# 우리 일정
+# rn0611
 
-React Native와 Expo로 만든 공유 스케줄 관리 앱의 시작 템플릿입니다.
+GPT 5.5를 활용한 React Native 공유 스케줄 관리 앱입니다.
 
 ## 실행
 
