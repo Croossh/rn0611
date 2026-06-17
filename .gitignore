@@ -29,6 +29,9 @@ npm-debug.*
 yarn-debug.*
 yarn-error.*
 expo-start*.log
+expo-web*.log
+screen-check.png
+screen-*.png
 
 # macOS
 .DS_Store

@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  width: 100%;
+  background: #f6f7f9;
+}
+
+html,
+body {
+  margin: 0;
+  overflow-x: hidden;
+}
+
+#root {
+  display: flex;
+  justify-content: center;
+}
+
+#root > div {
+  width: 100%;
+  max-width: 430px;
+}

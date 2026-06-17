@@ -1,70 +1,43 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 
-import { colors, radii, typography } from '../../../shared/styles/theme';
 import type { Schedule } from '../types/scheduleTypes';
 
 type ScheduleCardProps = {
   schedule: Schedule;
 };
 
+const markerClassByColor: Record<string, string> = {
+  '#FFD91A': 'bg-[#FFD91A]',
+  '#27AE60': 'bg-[#27AE60]',
+  '#2F80ED': 'bg-[#2F80ED]',
+  '#2F3033': 'bg-[#2F3033]',
+  '#EB5757': 'bg-[#EB5757]',
+  '#F2994A': 'bg-[#F2994A]',
+};
+
 export function ScheduleCard({ schedule }: ScheduleCardProps) {
   return (
-    <TouchableOpacity style={styles.card} activeOpacity={0.85}>
-      <View style={[styles.marker, { backgroundColor: schedule.color }]} />
-      <View style={styles.body}>
-        <Text style={styles.title}>{schedule.title}</Text>
-        <Text style={styles.meta}>{schedule.group}</Text>
+    <TouchableOpacity
+      activeOpacity={0.85}
+      className="min-h-[78px] w-full flex-row items-center rounded-lg bg-white p-3.5"
+    >
+      <View
+        className={`mr-3.5 h-[50px] w-1.5 rounded ${
+          markerClassByColor[schedule.color] ?? 'bg-app-primary'
+        }`}
+      />
+      <View className="min-w-0 flex-1">
+        <Text className="text-[17px] font-black text-app-text" numberOfLines={1}>
+          {schedule.title}
+        </Text>
+        <Text className="mt-1 text-sm font-bold text-app-muted" numberOfLines={1}>
+          {schedule.group}
+        </Text>
       </View>
-      <View style={styles.time}>
-        <Text style={styles.date}>{schedule.date}</Text>
-        <Text style={styles.hour}>{schedule.time}</Text>
+      <View className="ml-3 items-end">
+        <Text className="text-[13px] font-extrabold text-app-textSecondary">{schedule.date}</Text>
+        <Text className="mt-1 text-base font-black text-app-text">{schedule.time}</Text>
       </View>
     </TouchableOpacity>
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    alignItems: 'center',
-    backgroundColor: colors.white,
-    borderRadius: radii.md,
-    flexDirection: 'row',
-    minHeight: 78,
-    padding: 14,
-  },
-  marker: {
-    borderRadius: 4,
-    height: 50,
-    marginRight: 14,
-    width: 6,
-  },
-  body: {
-    flex: 1,
-  },
-  title: {
-    color: colors.text,
-    fontSize: 17,
-    fontWeight: typography.black,
-  },
-  meta: {
-    color: colors.textMuted,
-    fontSize: 14,
-    fontWeight: typography.bold,
-    marginTop: 5,
-  },
-  time: {
-    alignItems: 'flex-end',
-    marginLeft: 12,
-  },
-  date: {
-    color: colors.textSecondary,
-    fontSize: 13,
-    fontWeight: typography.extraBold,
-  },
-  hour: {
-    color: colors.text,
-    fontSize: 16,
-    fontWeight: typography.black,
-    marginTop: 4,
-  },
-});
