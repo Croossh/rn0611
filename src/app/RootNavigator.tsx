@@ -1,130 +1,144 @@
 import { StatusBar } from 'expo-status-bar';
+import { Menu, Plus } from 'lucide-react-native';
 import { useState } from 'react';
-import { SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView, ScrollView, Text, View } from 'react-native';
 
+import { workShiftDefinitions } from '../features/schedule/data/mockScheduleData';
 import { CalendarScreen } from '../features/schedule/screens/CalendarScreen';
 import { CreateScheduleScreen } from '../features/schedule/screens/CreateScheduleScreen';
 import { GroupsScreen } from '../features/schedule/screens/GroupsScreen';
-import { colors, radii, spacing, typography } from '../shared/styles/theme';
+import {
+  FloatingActionButton,
+  IconButton,
+  Screen,
+  SideSheet,
+  TabButton,
+} from '../shared/components/ui';
 import type { ScheduleTabKey } from './navigationTypes';
 
 const tabs: Array<{ key: ScheduleTabKey; label: string }> = [
-  { key: 'calendar', label: '캘린더' },
+  { key: 'calendar', label: '나의근무' },
   { key: 'groups', label: '그룹' },
-  { key: 'create', label: '일정 추가' },
 ];
+
+const menuItems = ['프로필', '알림 설정', '초대 코드 관리', '앱 설정'];
+
+const getReadableTime = (startTime: string, endTime: string) =>
+  startTime && endTime ? `${startTime} - ${endTime}` : '근무 없음';
 
 export function RootNavigator() {
   const [activeTab, setActiveTab] = useState<ScheduleTabKey>('calendar');
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isCreatingSchedule, setIsCreatingSchedule] = useState(false);
+  const [selectedDateISO, setSelectedDateISO] = useState('2026-06-15');
+
+  if (isCreatingSchedule) {
+    return (
+      <CreateScheduleScreen
+        selectedDateISO={selectedDateISO}
+        onBack={() => setIsCreatingSchedule(false)}
+      />
+    );
+  }
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView className="min-h-screen w-full flex-1 items-center bg-app-background">
       <StatusBar style="dark" />
-      <View style={styles.app}>
-        <View style={styles.header}>
-          <View>
-            <Text style={styles.kicker}>Shared Schedule</Text>
-            <Text style={styles.title}>우리 일정</Text>
+      <Screen>
+        <View className="mb-5 flex-row items-center justify-between">
+          <View className="min-w-0 flex-1 pr-3">
+            <Text className="text-xs font-bold text-app-muted">Shared Schedule</Text>
+            <Text className="text-[30px] font-extrabold leading-[36px] text-app-text">
+              우리 일정
+            </Text>
           </View>
-          <TouchableOpacity style={styles.inviteButton} activeOpacity={0.8}>
-            <Text style={styles.inviteButtonText}>초대</Text>
-          </TouchableOpacity>
+          <IconButton
+            accessibilityLabel="메뉴 열기"
+            variant="ghost"
+            onPress={() => setIsMenuOpen(true)}
+          >
+            <Menu color="#101828" size={26} strokeWidth={2.5} />
+          </IconButton>
         </View>
 
-        <View style={styles.tabs}>
-          {tabs.map((tab) => {
-            const isActive = activeTab === tab.key;
-
-            return (
-              <TouchableOpacity
-                key={tab.key}
-                style={[styles.tab, isActive && styles.activeTab]}
-                activeOpacity={0.8}
-                onPress={() => setActiveTab(tab.key)}
-              >
-                <Text style={[styles.tabText, isActive && styles.activeTabText]}>{tab.label}</Text>
-              </TouchableOpacity>
-            );
-          })}
+        <View className="mb-3 w-full flex-row rounded-lg bg-app-tab p-1">
+          {tabs.map((tab) => (
+            <TabButton
+              key={tab.key}
+              accessibilityLabel={`${tab.label} 탭`}
+              active={activeTab === tab.key}
+              onPress={() => setActiveTab(tab.key)}
+            >
+              {tab.label}
+            </TabButton>
+          ))}
         </View>
 
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-          {activeTab === 'calendar' && <CalendarScreen />}
+        <ScrollView
+          className="w-full"
+          showsVerticalScrollIndicator={false}
+          contentContainerClassName="pb-24"
+        >
+          {activeTab === 'calendar' && (
+            <CalendarScreen
+              selectedDateISO={selectedDateISO}
+              onSelectedDateChange={setSelectedDateISO}
+            />
+          )}
           {activeTab === 'groups' && <GroupsScreen />}
-          {activeTab === 'create' && <CreateScheduleScreen />}
         </ScrollView>
-      </View>
+
+        {activeTab === 'calendar' ? (
+          <FloatingActionButton
+            accessibilityLabel="일정 추가"
+            onPress={() => setIsCreatingSchedule(true)}
+          >
+            <Plus color="#FFFFFF" size={28} strokeWidth={2.5} />
+          </FloatingActionButton>
+        ) : null}
+      </Screen>
+
+      <SideSheet title="메뉴" visible={isMenuOpen} onClose={() => setIsMenuOpen(false)}>
+        <View className="gap-5">
+          <View>
+            <Text className="mb-3 text-sm font-black text-app-primaryDark">근무 정의</Text>
+            <View className="gap-2">
+              {workShiftDefinitions.map((definition) => (
+                <View
+                  key={definition.id}
+                  className="flex-row items-center rounded-lg border border-app-border bg-white p-3"
+                >
+                  <View
+                    className="h-9 w-9 items-center justify-center rounded-md"
+                    style={{ backgroundColor: definition.color }}
+                  >
+                    <Text className="font-black" style={{ color: definition.textColor }}>
+                      {definition.code}
+                    </Text>
+                  </View>
+                  <View className="ml-3">
+                    <Text className="text-base font-black text-app-text">{definition.name}</Text>
+                    <Text className="text-xs font-bold text-app-muted">
+                      {getReadableTime(definition.startTime, definition.endTime)}
+                    </Text>
+                  </View>
+                </View>
+              ))}
+            </View>
+          </View>
+
+          <View>
+            <Text className="mb-3 text-sm font-black text-app-primaryDark">설정</Text>
+            <View className="gap-2">
+              {menuItems.map((item) => (
+                <View key={item} className="rounded-lg bg-app-background px-4 py-3">
+                  <Text className="text-base font-extrabold text-app-text">{item}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+        </View>
+      </SideSheet>
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  app: {
-    flex: 1,
-    paddingHorizontal: spacing.xl,
-    paddingTop: 18,
-  },
-  header: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 22,
-  },
-  kicker: {
-    color: colors.textMuted,
-    fontSize: 13,
-    fontWeight: typography.bold,
-  },
-  title: {
-    color: colors.text,
-    fontSize: 34,
-    fontWeight: typography.extraBold,
-    lineHeight: 42,
-  },
-  inviteButton: {
-    alignItems: 'center',
-    backgroundColor: colors.text,
-    borderRadius: radii.md,
-    height: 42,
-    justifyContent: 'center',
-    paddingHorizontal: 18,
-  },
-  inviteButtonText: {
-    color: colors.white,
-    fontSize: 15,
-    fontWeight: typography.extraBold,
-  },
-  tabs: {
-    backgroundColor: colors.tabBackground,
-    borderRadius: radii.md,
-    flexDirection: 'row',
-    gap: 4,
-    marginBottom: 22,
-    padding: 4,
-  },
-  tab: {
-    alignItems: 'center',
-    borderRadius: radii.sm,
-    flex: 1,
-    height: 42,
-    justifyContent: 'center',
-  },
-  activeTab: {
-    backgroundColor: colors.white,
-  },
-  tabText: {
-    color: colors.textMuted,
-    fontSize: 14,
-    fontWeight: typography.extraBold,
-  },
-  activeTabText: {
-    color: colors.text,
-  },
-  content: {
-    paddingBottom: 34,
-  },
-});

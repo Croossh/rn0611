@@ -1,1 +1,1 @@
-export type ScheduleTabKey = 'calendar' | 'groups' | 'create';
+export type ScheduleTabKey = 'calendar' | 'groups';
